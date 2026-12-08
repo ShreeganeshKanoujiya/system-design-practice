@@ -244,7 +244,7 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["--check"]:
         blocked = check_command(" ".join(argv[1:]), os.getcwd())
     else:
-        raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        raw = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
         try:
             data = json.loads(raw)
             if not isinstance(data, dict):

@@ -10,6 +10,13 @@
             "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/git_guard.py\"",
             "description": "AI agents may only run read-only git commands",
             "timeout": 30000
+          },
+          {
+            "name": "ask-before-server-db",
+            "type": "command",
+            "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/server_guard.py\" --mode deny",
+            "description": "Starting a server, database or container needs the owner's OK",
+            "timeout": 30000
           }
         ]
       },

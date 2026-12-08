@@ -99,7 +99,7 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["--check"]:
         found = find_env_files(" ".join(argv[1:]))
     else:
-        raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        raw = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
         try:
             data = json.loads(raw)
             if not isinstance(data, dict):

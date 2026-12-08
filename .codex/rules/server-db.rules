@@ -1,0 +1,134 @@
+# Guardrail ask-before-server-db (Codex part).
+# Codex asks the owner before it runs any command below.
+# Codex hooks can't "ask", so this uses prefix rules with decision = "prompt".
+# Rule: .ai/guardrails/ask-before-server-db.md
+
+# Servers, databases, brokers, clusters and migration tools: any arguments.
+prefix_rule(
+    pattern = [["uvicorn", "gunicorn", "hypercorn", "daphne", "waitress-serve", "streamlit",
+                "nodemon", "serve", "http-server", "live-server", "ts-node-dev",
+                "kubectl", "minikube", "kind", "helm",
+                "postgres", "pg_ctl", "psql", "pg_dump", "pg_restore", "createdb", "dropdb",
+                "mysql", "mysqld", "mysqladmin", "mariadb", "mongod", "mongosh", "mongo",
+                "redis-server", "redis-cli", "memcached", "sqlite3", "cqlsh", "cassandra",
+                "kafka-server-start", "kafka-topics", "zookeeper-server-start",
+                "rabbitmq-server", "rabbitmqctl", "nats-server", "etcd", "minio", "elasticsearch",
+                "alembic", "knex", "sequelize", "typeorm",
+                "Start-Service", "Stop-Service", "Restart-Service"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts or touches a server or database. The owner must approve.",
+)
+
+# python -m <server module>
+prefix_rule(
+    pattern = [["python", "python3", "py"], "-m",
+               ["uvicorn", "gunicorn", "hypercorn", "daphne", "waitress", "flask", "fastapi",
+                "django", "http.server", "streamlit", "alembic"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server or touches a database. The owner must approve.",
+)
+
+# Django manage.py
+prefix_rule(
+    pattern = [["python", "python3", "py"], "manage.py",
+               ["runserver", "migrate", "dbshell", "flush", "loaddata", "sqlflush"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server or touches a database. The owner must approve.",
+)
+
+# Framework CLIs with server subcommands
+prefix_rule(
+    pattern = ["fastapi", ["dev", "run"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = ["flask", "run"],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = ["next", ["dev", "start"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = ["vite", ["dev", "serve", "preview"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = ["prisma", ["migrate", "db", "studio"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this touches a database. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = ["drizzle-kit", ["push", "migrate", "studio", "pull", "up"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this touches a database. The owner must approve.",
+)
+
+# Package manager scripts that start servers
+prefix_rule(
+    pattern = [["pnpm", "npm", "yarn", "bun"], ["dev", "start", "preview", "serve", "server"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = [["pnpm", "npm", "yarn", "bun"], "run", ["dev", "start", "preview", "serve", "server"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server. The owner must approve.",
+)
+
+# Package runners (npx next ..., pnpm dlx prisma ...). Broad on purpose.
+prefix_rule(
+    pattern = [["npx", "pnpx", "bunx"],
+               ["next", "vite", "nodemon", "serve", "http-server", "prisma", "drizzle-kit", "uvicorn"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this may start a server or touch a database. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = [["uv", "poetry", "pipenv", "hatch", "pdm"], "run",
+               ["uvicorn", "gunicorn", "hypercorn", "fastapi", "flask", "alembic", "streamlit"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts a server or touches a database. The owner must approve.",
+)
+
+# Docker and Podman (read-only commands like ps, logs, images are not listed)
+prefix_rule(
+    pattern = [["docker", "podman"],
+               ["run", "start", "stop", "restart", "exec", "rm", "kill", "build", "pull", "push",
+                "create", "network", "volume", "system", "attach", "cp"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts or changes a container. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = [["docker", "podman"], "compose",
+               ["up", "down", "start", "stop", "restart", "run", "exec", "rm", "kill", "build",
+                "pull", "create", "config", "watch"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts or changes containers. The owner must approve.",
+)
+
+prefix_rule(
+    pattern = [["docker-compose", "podman-compose"],
+               ["up", "down", "start", "stop", "restart", "run", "exec", "rm", "kill", "build",
+                "pull", "create", "config", "watch"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts or changes containers. The owner must approve.",
+)
+
+# Windows services
+prefix_rule(
+    pattern = [["net", "sc"], ["start", "stop"]],
+    decision = "prompt",
+    justification = "Guardrail ask-before-server-db: this starts or stops a service. The owner must approve.",
+)

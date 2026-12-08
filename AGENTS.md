@@ -43,7 +43,7 @@ README.md             <- human overview
   guardrails/         <- guardrail rules: what is enforced and how
 .githooks/            <- git hooks (backup guardrail layer), on via local core.hooksPath
 .claude/settings.json <- Claude Code hook wiring
-.codex/hooks.json     <- Codex hook wiring
+.codex/               <- Codex hook wiring (hooks.json) and command rules (rules/)
 .gemini/settings.json <- Gemini CLI hook wiring
 .cursorignore         <- keeps real .env files away from Cursor
 features/
@@ -83,6 +83,7 @@ Don't jump to code before `HLD.md` and `LLD.md` exist, unless the owner asks for
 - Draw diagrams in **Mermaid** inside Markdown. No binary images.
 - Every implementation ships with **tests for the core logic**: the algorithm the concept is about (e.g. token-bucket refill), not only the HTTP route.
 - **Git is read-only for agents.** You may only run `git status`, `git log`, `git diff` and `git show`. Never run any other git command (push, add, commit, clone, pull, fetch, reset, checkout, stash, config...) or any `gh` command, **even if the owner asks**. The owner runs every commit and push. Hooks block these commands. See `.ai/guardrails/git-read-only.md`.
+- **Ask before any server or database work.** Never start, stop or connect to a server, database or container on your own (`uvicorn`, `pnpm dev`, `docker compose up`, `psql`, `redis-cli`, `alembic upgrade`...). Ask the owner in chat and wait for a yes. This holds in every mode, including auto mode. Tests and builds that don't start a server are fine. See `.ai/guardrails/ask-before-server-db.md`.
 - **Stay inside this repo.** Don't read, write, list or `cd` anything outside this folder. The only exceptions are your own agent folder (`~/.claude`, `~/.codex`, `~/.gemini`) and the system temp folder. Hooks block this. See `.ai/guardrails/stay-in-repo.md`.
 - **Never read or write real env files** (`.env`, `.env.local`, `.env.production`, any `.env.*`). Only `.env.example` is allowed. To add a variable, put the key in `.env.example` with a placeholder and ask the owner to fill `.env`. Hooks block this. See `.ai/guardrails/env-files.md`.
 - Ask before adding a new top-level folder or a repo-wide tool.
@@ -172,6 +173,7 @@ Active guardrails are listed in `.ai/guardrails/README.md`. The scripts that enf
 |---|---|
 | git-read-only | Only `git status`, `git log`, `git diff`, `git show`. No other git command, no `gh`. |
 | env-files | No reading or writing `.env` or `.env.*`. Only `.env.example`. |
+| ask-before-server-db | Ask the owner before starting, stopping or connecting to a server, database or container. |
 | stay-in-repo | Work only inside this repo. Outside it, only your own agent folder and the system temp folder. |
 
 - If a hook blocks you, stop and tell the owner which command they need to run. Don't retry it in another form.

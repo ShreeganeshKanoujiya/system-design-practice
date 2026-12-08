@@ -165,7 +165,7 @@ def main(argv: list[str]) -> int:
     if argv[:1] == ["--check"]:
         commands = [" ".join(argv[1:])]
     else:
-        raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        raw = sys.stdin.buffer.read().decode("utf-8-sig", errors="replace")
         try:
             commands = commands_from_hook_input(raw)
         except ValueError:

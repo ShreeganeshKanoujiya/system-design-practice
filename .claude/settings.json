@@ -27,6 +27,13 @@
             "args": ["${CLAUDE_PROJECT_DIR}/.ai/hooks/git_guard.py"],
             "timeout": 30,
             "statusMessage": "Checking guardrail git-read-only"
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": ["${CLAUDE_PROJECT_DIR}/.ai/hooks/server_guard.py", "--mode", "ask"],
+            "timeout": 30,
+            "statusMessage": "Checking guardrail ask-before-server-db"
           }
         ]
       },
