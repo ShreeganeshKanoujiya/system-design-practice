@@ -1,7 +1,17 @@
-# Guardrails (TBD)
+# Guardrails
 
-Not defined yet. The owner will add them.
+Rules agents must not break, and how each one is enforced. The checks run through the scripts in `../hooks/`.
 
-This folder will hold the rules agents must not break, and the checks that enforce them. Examples: lint and format gates, paths agents must not touch, "tests pass before a feature is marked done". The checks will run through the scripts in `../hooks/`.
+## Active
 
-Until then, the rules in `AGENTS.md` are the only guardrails.
+| Guardrail | Rule | Details |
+|---|---|---|
+| git-read-only | Agents may only run `git status`, `git log`, `git diff`, `git show`. All other git commands and all `gh` commands are blocked. | [git-read-only.md](git-read-only.md) |
+| env-files | Agents can't read or write `.env` or `.env.*`. Only `.env.example` is allowed. | [env-files.md](env-files.md) |
+| stay-in-repo | Agents work only inside this repo. Outside it, only their own folder (`~/.claude`, `~/.codex`, `~/.gemini`) and the system temp folder. | [stay-in-repo.md](stay-in-repo.md) |
+
+## Add a new guardrail
+
+1. Write `<name>.md` here: the rule, how it is enforced, known limits.
+2. Put the check script in `../hooks/` and wire it into each agent's config.
+3. Add a row to the table above and a line to `AGENTS.md` section 9.

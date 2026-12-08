@@ -1,0 +1,3 @@
+#!/bin/sh
+# Guardrail git-read-only: AI agents cannot commit. See .ai/guardrails/git-read-only.md
+exec sh "$(dirname "$0")/../.ai/hooks/git-agent-guard.sh" pre-commit "$@"

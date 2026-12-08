@@ -1,7 +1,4 @@
 # system-design-practice
-## Shreeganesh
-
-Practising system design one concept at a time. Each concept gets a high-level design, a low-level design and a working implementation.
 
 ## How it's organised
 
@@ -15,7 +12,7 @@ Every concept is a self-contained **feature** under `features/`:
 
 ## Start a new feature
 
-1. Copy `features/_template/` to `features/<feature-name>/`.
+1. Create `features/<feature-name>/` with the files listed above.
 2. Fill in `feature.yaml` (stack, infra, concepts).
 3. Work through HLD, then LLD, then code and tests. Update `PROGRESS.md` as you go.
 
@@ -24,3 +21,5 @@ Every concept is a self-contained **feature** under `features/`:
 The rules for every AI agent (Claude Code, Codex, Gemini CLI, Cursor, Copilot...) are in [AGENTS.md](AGENTS.md). `CLAUDE.md` and `GEMINI.md` just import it.
 
 Agents record what they did in [.ai/LOG.md](.ai/LOG.md) and in each feature's `PROGRESS.md`, so any agent can pick up where another left off.
+
+Git is read-only for agents: they can run `git status`, `log`, `diff` and `show`, nothing else. The owner does every commit and push. See [.ai/guardrails/git-read-only.md](.ai/guardrails/git-read-only.md). After a fresh clone, run `git config core.hooksPath .githooks` once.

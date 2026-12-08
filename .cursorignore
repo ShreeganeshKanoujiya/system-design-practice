@@ -1,0 +1,5 @@
+# Cursor: keep real env files away from the AI (best-effort).
+# Rule: .ai/guardrails/env-files.md
+.env
+.env.*
+!.env.example

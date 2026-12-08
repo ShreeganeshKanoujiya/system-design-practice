@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "name": "git-read-only",
+            "type": "command",
+            "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/git_guard.py\"",
+            "description": "AI agents may only run read-only git commands",
+            "timeout": 30000
+          }
+        ]
+      },
+      {
+        "matcher": "^(run_shell_command|read_file|read_many_files|write_file|replace|glob|grep_search|search_file_content|list_directory)$",
+        "hooks": [
+          {
+            "name": "env-files",
+            "type": "command",
+            "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/env_guard.py\"",
+            "description": "AI agents cannot read or write real .env files, only .env.example",
+            "timeout": 30000
+          },
+          {
+            "name": "stay-in-repo",
+            "type": "command",
+            "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/path_guard.py\"",
+            "description": "AI agents only work inside this repo",
+            "timeout": 30000
+          }
+        ]
+      }
+    ]
+  }
+}

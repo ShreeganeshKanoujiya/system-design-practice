@@ -1,0 +1,4 @@
+#!/bin/sh
+# Guardrail git-read-only: AI agents cannot change any ref (commit, merge, rebase,
+# reset, stash, branch, tag, fetch, pull). See .ai/guardrails/git-read-only.md
+exec sh "$(dirname "$0")/../.ai/hooks/git-agent-guard.sh" reference-transaction "$@"

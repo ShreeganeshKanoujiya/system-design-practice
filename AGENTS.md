@@ -39,11 +39,14 @@ README.md             <- human overview
 .editorconfig         <- editor indentation/whitespace settings
 .ai/
   LOG.md              <- repo-wide, append-only activity log (all agents)
-  hooks/              <- shared hook scripts (TBD)
-  guardrails/         <- guardrail rules/checks (TBD)
-.claude/settings.json <- Claude Code hook wiring (empty for now)
+  hooks/              <- shared hook scripts (one copy of each check)
+  guardrails/         <- guardrail rules: what is enforced and how
+.githooks/            <- git hooks (backup guardrail layer), on via local core.hooksPath
+.claude/settings.json <- Claude Code hook wiring
+.codex/hooks.json     <- Codex hook wiring
+.gemini/settings.json <- Gemini CLI hook wiring
+.cursorignore         <- keeps real .env files away from Cursor
 features/
-  _template/          <- copy this to start a feature
   <feature-name>/     <- one folder per concept, kebab-case
 ```
 
@@ -64,7 +67,7 @@ features/<feature-name>/
 ## 5. Feature workflow
 
 1. **Start**
-   - Copy `features/_template/` to `features/<feature-name>/`. Use kebab-case, e.g. `rate-limiter`.
+   - Create `features/<feature-name>/` with the files in section 4. Use kebab-case, e.g. `rate-limiter`.
    - Fill `feature.yaml`.
 2. **HLD**: write `HLD.md`, then set `status: hld`.
 3. **LLD**: write `LLD.md`, then set `status: lld`.
@@ -79,9 +82,9 @@ Don't jump to code before `HLD.md` and `LLD.md` exist, unless the owner asks for
 - The stack is chosen **per feature** in `feature.yaml`. Read it before installing or running anything.
 - Draw diagrams in **Mermaid** inside Markdown. No binary images.
 - Every implementation ships with **tests for the core logic**: the algorithm the concept is about (e.g. token-bucket refill), not only the HTTP route.
-- Never commit secrets or `.env` files. Commit a `.env.example` instead.
-- Don't change global git config. This repo has its own local `user.name` and `user.email`.
-- Don't commit or push unless the owner asks.
+- **Git is read-only for agents.** You may only run `git status`, `git log`, `git diff` and `git show`. Never run any other git command (push, add, commit, clone, pull, fetch, reset, checkout, stash, config...) or any `gh` command, **even if the owner asks**. The owner runs every commit and push. Hooks block these commands. See `.ai/guardrails/git-read-only.md`.
+- **Stay inside this repo.** Don't read, write, list or `cd` anything outside this folder. The only exceptions are your own agent folder (`~/.claude`, `~/.codex`, `~/.gemini`) and the system temp folder. Hooks block this. See `.ai/guardrails/stay-in-repo.md`.
+- **Never read or write real env files** (`.env`, `.env.local`, `.env.production`, any `.env.*`). Only `.env.example` is allowed. To add a variable, put the key in `.env.example` with a placeholder and ask the owner to fill `.env`. Hooks block this. See `.ai/guardrails/env-files.md`.
 - Ask before adding a new top-level folder or a repo-wide tool.
 
 ## 7. Stack conventions
@@ -159,9 +162,18 @@ Different agents work in this repo at different times. Each one must be able to 
 
 - Logs are **append-only**. Never edit or delete another agent's entries.
 - Use your tool name as `<agent>`: `claude`, `codex`, `gemini`, `cursor`, `copilot`, and so on. Use `owner` for the owner's own entries.
-- If you commit (only when asked), end the commit message with the trailer `Agent: <agent>`.
 - If another agent's work looks wrong, write it under **Open questions** in `PROGRESS.md`. Don't silently rewrite it.
 
-## 9. Hooks and guardrails: TBD
+## 9. Hooks and guardrails
 
-Not defined yet. Placeholders are in `.ai/hooks/` (shared scripts) and `.ai/guardrails/` (rules). Don't invent hooks or guardrails on your own. The owner will define them.
+Active guardrails are listed in `.ai/guardrails/README.md`. The scripts that enforce them are in `.ai/hooks/`.
+
+| Guardrail | Rule |
+|---|---|
+| git-read-only | Only `git status`, `git log`, `git diff`, `git show`. No other git command, no `gh`. |
+| env-files | No reading or writing `.env` or `.env.*`. Only `.env.example`. |
+| stay-in-repo | Work only inside this repo. Outside it, only your own agent folder and the system temp folder. |
+
+- If a hook blocks you, stop and tell the owner which command they need to run. Don't retry it in another form.
+- Never disable, bypass or work around a hook or guardrail.
+- Don't add or change hooks or guardrails unless the owner asks.

@@ -1,11 +1,20 @@
-# Hooks (TBD)
+# Hooks
 
-Not defined yet. The owner will add them.
+Shared hook scripts. The logic lives here once. Each agent's config only calls these scripts.
 
-## Planned design
+## Scripts
 
-- **One copy of the logic.** Hook scripts live here, in `.ai/hooks/`.
-- **Thin wiring per tool.** Each agent's own config only calls these scripts:
-  - Claude Code: the `hooks` section of `.claude/settings.json`
-  - Gemini CLI, Codex and others: their own hook config, pointing to the scripts here
-- **Git hooks for checks every agent must obey.** All agents commit through git, so a check that must apply to everyone goes in a `.githooks/` folder. It is turned on for this repo only with `git config core.hooksPath .githooks` (local config, not global).
+| Script | Guardrail | Called by |
+|---|---|---|
+| `git_guard.py` | git-read-only (agent layer) | Claude Code: `.claude/settings.json` (`PreToolUse`, `Bash\|PowerShell`)<br>Codex: `.codex/hooks.json` (`PreToolUse`, `Bash`)<br>Gemini CLI: `.gemini/settings.json` (`BeforeTool`, `run_shell_command`) |
+| `git-agent-guard.sh` | git-read-only (git layer) | `.githooks/pre-commit`, `.githooks/pre-push`, `.githooks/reference-transaction` |
+| `env_guard.py` | env-files | Claude Code: `.claude/settings.json` (`PreToolUse`, shell + file tools)<br>Codex: `.codex/hooks.json` (`PreToolUse`, `Bash` and `apply_patch`)<br>Gemini CLI: `.gemini/settings.json` (`BeforeTool`, shell + file tools) |
+| `path_guard.py` | stay-in-repo | Claude Code: `.claude/settings.json` (`PreToolUse`, shell + file tools)<br>Codex: `.codex/hooks.json` (`PreToolUse`, `Bash` and `apply_patch`)<br>Gemini CLI: `.gemini/settings.json` (`BeforeTool`, shell + file + list tools) |
+| `test_*.py` | tests for the Python guards | `python -m unittest discover -s .ai/hooks -p "test_*.py" -v` |
+
+## Conventions
+
+- Agent hooks read the tool call JSON on stdin and exit `2` to block, with the reason on stderr. Claude Code, Codex and Gemini CLI all accept this.
+- Git hooks exit `1` to stop the git action.
+- Stdlib-only Python and POSIX `sh`, so nothing needs installing.
+- Git hooks are turned on per clone with `git config core.hooksPath .githooks` (local config, not global).
