@@ -1,0 +1,167 @@
+# AGENTS.md
+
+Rules for every AI coding agent working in this repo: Claude Code, Codex, Gemini CLI, Cursor, Copilot and others.
+
+This file is the **single source of truth**. `CLAUDE.md` and `GEMINI.md` only import it. Put new rules here, not there.
+
+## 1. What this repo is
+
+A personal **system design practice** repo. Each concept is practised as a self-contained **feature**, in this order:
+
+1. High-level design (HLD)
+2. Low-level design (LLD)
+3. A working implementation with tests
+
+The owner is learning. In every doc, explain **why** a design choice was made and what it gave up, not only what was built.
+
+## 2. Response style
+
+| Rule | Meaning |
+|---|---|
+| No over-explain | Get to the point. Skip extra background. |
+| Simple words | Use easy words. Avoid heavy jargon. |
+| Hinglish in chat | Chat replies use a Hindi + English mix. |
+| English in the repo | Every file in the repo stays in English. |
+| No long paragraphs | Break the answer into short pieces. |
+| Points and tables | Use bullets or tables. |
+| Proper spacing | Leave space between lines. Do not pack text together. |
+| Crisp | Say only what is needed. |
+| No em-dashes | Do not use an em-dash. Use a comma or a period. |
+
+Apply this to every response: code, explanation, and discussion.
+
+## 3. Repo map
+
+```
+AGENTS.md             <- rules for all agents (this file)
+CLAUDE.md, GEMINI.md  <- import AGENTS.md; no rules of their own
+README.md             <- human overview
+.editorconfig         <- editor indentation/whitespace settings
+.ai/
+  LOG.md              <- repo-wide, append-only activity log (all agents)
+  hooks/              <- shared hook scripts (TBD)
+  guardrails/         <- guardrail rules/checks (TBD)
+.claude/settings.json <- Claude Code hook wiring (empty for now)
+features/
+  _template/          <- copy this to start a feature
+  <feature-name>/     <- one folder per concept, kebab-case
+```
+
+## 4. Anatomy of a feature
+
+```
+features/<feature-name>/
+  README.md           what the concept is, why it matters, requirements
+  feature.yaml        metadata: status, stack, infra, concepts
+  HLD.md              requirements, estimates, API, data model, architecture, scaling, trade-offs
+  LLD.md              modules/classes, interfaces, algorithm, sequence diagrams, edge cases, test plan
+  PROGRESS.md         status, next steps, open questions, session log
+  backend/            created when coding starts (FastAPI or Node)
+  frontend/           optional (React or Next.js)
+  docker-compose.yml  optional: infra the feature needs (Redis, Postgres, Kafka...)
+```
+
+## 5. Feature workflow
+
+1. **Start**
+   - Copy `features/_template/` to `features/<feature-name>/`. Use kebab-case, e.g. `rate-limiter`.
+   - Fill `feature.yaml`.
+2. **HLD**: write `HLD.md`, then set `status: hld`.
+3. **LLD**: write `LLD.md`, then set `status: lld`.
+4. **Implement**: write code and tests in `backend/` (and `frontend/` if the feature has one), then set `status: implementing`.
+5. **Done**: when tests pass and the docs match the code, set `status: done`.
+
+Don't jump to code before `HLD.md` and `LLD.md` exist, unless the owner asks for it. Keep `feature.yaml` `status` and `PROGRESS.md` **Status** in sync.
+
+## 6. Rules
+
+- Features are **self-contained**: own dependencies, own config, no imports across features. Duplicating a small helper is fine.
+- The stack is chosen **per feature** in `feature.yaml`. Read it before installing or running anything.
+- Draw diagrams in **Mermaid** inside Markdown. No binary images.
+- Every implementation ships with **tests for the core logic**: the algorithm the concept is about (e.g. token-bucket refill), not only the HTTP route.
+- Never commit secrets or `.env` files. Commit a `.env.example` instead.
+- Don't change global git config. This repo has its own local `user.name` and `user.email`.
+- Don't commit or push unless the owner asks.
+- Ask before adding a new top-level folder or a repo-wide tool.
+
+## 7. Stack conventions
+
+| Part     | Default          | Alternatives                              |
+|----------|------------------|-------------------------------------------|
+| backend  | FastAPI (Python) | Node + TypeScript (Fastify or Express)    |
+| frontend | none             | React (Vite + TS), Next.js (App Router)   |
+| infra    | none             | `docker-compose.yml` inside the feature   |
+
+Add a frontend only when a UI helps show the concept (chat, live feed, dashboard). Use Next.js only when SSR or full-stack routing is part of what is being practised.
+
+### FastAPI (`backend/`)
+
+Layout: `app/main.py`, `app/...`, `tests/`, `requirements.txt`. The `requirements.txt` must include `pytest`, `httpx` and `ruff`.
+
+```sh
+cd features/<feature>/backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # Windows PowerShell (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+pytest
+ruff check . && ruff format .
+```
+
+### Node + TypeScript (`backend/`)
+
+Package manager **pnpm**, tests **vitest**. Layout: `src/`, `tests/`, `package.json` with `dev` and `test` scripts.
+
+```sh
+cd features/<feature>/backend
+pnpm install
+pnpm dev
+pnpm test
+```
+
+### React (Vite + TS) or Next.js (`frontend/`)
+
+Package manager **pnpm**.
+
+```sh
+cd features/<feature>
+pnpm create vite frontend --template react-ts   # React
+pnpm create next-app frontend --ts --app        # Next.js
+cd frontend && pnpm dev
+```
+
+### Infra
+
+```sh
+cd features/<feature>
+docker compose up -d
+docker compose down
+```
+
+## 8. Multi-agent coordination
+
+Different agents work in this repo at different times. Each one must be able to see what the others did.
+
+**Before you start work**
+
+1. Read the last ~20 entries of `.ai/LOG.md`.
+2. If you are working on a feature, read its `PROGRESS.md` and `feature.yaml`.
+3. Run `git log --oneline -15` and `git status`.
+
+**After you finish (every session that changes files)**
+
+1. In the feature's `PROGRESS.md`: update **Status**, **Next steps** and **Open questions**, and append a session entry under **Log**.
+2. Append one line to `.ai/LOG.md`:
+   `- YYYY-MM-DD | <agent> | <feature or "repo"> | <one-line summary>`
+3. If the stage changed, update `status` in `feature.yaml`.
+
+**Rules**
+
+- Logs are **append-only**. Never edit or delete another agent's entries.
+- Use your tool name as `<agent>`: `claude`, `codex`, `gemini`, `cursor`, `copilot`, and so on. Use `owner` for the owner's own entries.
+- If you commit (only when asked), end the commit message with the trailer `Agent: <agent>`.
+- If another agent's work looks wrong, write it under **Open questions** in `PROGRESS.md`. Don't silently rewrite it.
+
+## 9. Hooks and guardrails: TBD
+
+Not defined yet. Placeholders are in `.ai/hooks/` (shared scripts) and `.ai/guardrails/` (rules). Don't invent hooks or guardrails on your own. The owner will define them.
