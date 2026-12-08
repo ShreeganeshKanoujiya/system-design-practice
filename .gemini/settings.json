@@ -38,6 +38,18 @@
             "timeout": 30000
           }
         ]
+      },
+      {
+        "matcher": "^(run_shell_command|write_file|replace)$",
+        "hooks": [
+          {
+            "name": "locked-config",
+            "type": "command",
+            "command": "python \"$GEMINI_PROJECT_DIR/.ai/hooks/lock_guard.py\"",
+            "description": "Rules, hooks, guardrails and agent config are locked for agents",
+            "timeout": 30000
+          }
+        ]
       }
     ]
   }

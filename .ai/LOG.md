@@ -15,3 +15,4 @@ Details go in each feature's `PROGRESS.md`.
 - 2026-12-08 | claude | repo | Removed features/_template references from AGENTS.md and README (template was deleted; owner will add one later).
 - 2026-12-08 | claude | repo | Added guardrail ask-before-server-db: server_guard.py (Claude: ask prompt, Gemini: block), Codex prompt rules in .codex/rules/server-db.rules. Server, DB and container commands need the owner's approval, even in auto mode.
 - 2026-12-08 | claude | repo | Verified ask-before-server-db live: Claude showed a permission prompt in auto mode; owner approved. Guards now accept input with a UTF-8 BOM.
+- 2026-12-08 | claude | repo | Added guardrail locked-config: lock_guard.py (Claude/Codex/Gemini) + owner CLI guardrail_lock.py (status / unlock <min> / lock, auto re-lock). Rules, hooks, guardrails and agent config are now locked for agents; tamper check pauses agents if a locked file changes.
